@@ -1,0 +1,118 @@
+{% extends "base.html" %}
+{% block title %}MusicXML2PIG{% endblock %}
+{% block content %}
+<section class="intro">
+    <div>
+        <h1>MusicXML2PIG</h1>
+        <p class="intro-subtitle">Piano fingering data tool</p>
+    </div>
+    <p class="intro-copy">MusicXML2PIG converts note events and fingering annotations from MusicXML files into text files compatible with the <a href="https://beam.kisarazu.ac.jp/saito/research/PianoFingeringDataset/" target="_blank" rel="noopener noreferrer">Piano Fingering (PIG) Dataset</a> format. Conversion also produces validation reports and piano-roll visualizations. Existing PIG-format text files can be visualized independently.</p>
+</section>
+
+{% if error %}
+<div class="alert">{{ error }}</div>
+{% endif %}
+
+<details class="format-note">
+    <summary>Output format details</summary>
+    <div class="format-copy">
+        <p>Each line represents one note in the eight-column PIG Dataset text format:</p>
+        <code>note_id onset_time offset_time spelled_pitch onset_velocity offset_velocity channel finger_number</code>
+    </div>
+</details>
+
+<details class="example-note">
+    <summary>Try an example</summary>
+    <p>Download an example file, then upload it using the corresponding form below.</p>
+    <p><a href="{{ url_for('example_file', name='demo.musicxml') }}">MusicXML example</a> <span aria-hidden="true">·</span> <a href="{{ url_for('example_file', name='demo_fingering.txt') }}">PIG-format TXT example</a></p>
+</details>
+
+<section class="tool-grid">
+    <form class="tool-panel" action="{{ url_for('convert_musicxml') }}" method="post" enctype="multipart/form-data">
+        <div class="panel-heading">
+            <span class="panel-number">01</span>
+            <div>
+                <h2>MusicXML to PIG-format TXT</h2>
+                <p>Creates a compatible TXT file, validation report, and piano-roll HTML.</p>
+            </div>
+        </div>
+
+        <label class="field">
+            <span>MusicXML files (.musicxml, .xml, or .mxl)</span>
+            <input type="file" name="musicxml_file" accept=".musicxml,.xml,.mxl" multiple required>
+            <small class="field-hint">Choose one or many files. Download all converted PIG TXT files together as a ZIP.</small>
+        </label>
+
+        <details class="advanced-options">
+            <summary>Advanced defaults</summary>
+            <div class="advanced-body">
+                <p class="advanced-copy">These settings apply to all selected files. Tempo is detected separately for each file unless an override is set.</p>
+
+                <div class="field-row">
+                    <label class="field">
+                        <span>Tempo override</span>
+                        <input type="number" step="0.01" min="1" name="tempo" placeholder="Auto-detect">
+                        <small class="field-hint">Leave blank to read the first tempo from the MusicXML.</small>
+                    </label>
+                    <label class="field">
+                        <span>Fallback tempo</span>
+                        <input type="number" step="0.01" min="1" name="fallback_tempo" value="120">
+                        <small class="field-hint">Used only if no readable MusicXML tempo is found.</small>
+                    </label>
+                </div>
+
+                <div class="field-row">
+                    <label class="field">
+                        <span>Default onset velocity</span>
+                        <input type="number" min="0" max="127" name="default_on_velocity" value="64">
+                        <small class="field-hint">Used only when a note has no valid onset velocity. Source note values take priority.</small>
+                    </label>
+                    <label class="field">
+                        <span>Default offset velocity</span>
+                        <input type="number" min="0" max="127" name="default_off_velocity" value="64">
+                        <small class="field-hint">Used only when a note has no valid release velocity. Source note values take priority.</small>
+                    </label>
+                </div>
+
+                <label class="field">
+                    <span>Missing or invalid fingering</span>
+                    <select name="missing_fingering">
+                        <option value="zero">Keep note with finger 0</option>
+                        <option value="skip">Skip note</option>
+                    </select>
+                    <small class="field-hint">Finger 0 means unknown. Missing and invalid fingerings are listed separately in the validation report.</small>
+                </label>
+            </div>
+        </details>
+
+        <label class="check-row">
+            <input type="checkbox" name="midi">
+            <span>Also create MIDI</span>
+        </label>
+
+        <button type="submit">Convert and visualize</button>
+    </form>
+
+    <form class="tool-panel" action="{{ url_for('visualize_pig') }}" method="post" enctype="multipart/form-data">
+        <div class="panel-heading">
+            <span class="panel-number">02</span>
+            <div>
+                <h2>PIG TXT visualizer</h2>
+                <p>Visualizes an existing PIG-compatible TXT file.</p>
+            </div>
+        </div>
+
+        <label class="field">
+            <span>PIG TXT file</span>
+            <input type="file" name="pig_file" accept=".txt" required>
+        </label>
+
+        <label class="check-row">
+            <input type="checkbox" name="midi">
+            <span>Also create MIDI</span>
+        </label>
+
+        <button type="submit">Visualize PIG TXT</button>
+    </form>
+</section>
+{% endblock %}
