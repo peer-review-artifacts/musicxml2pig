@@ -6,8 +6,8 @@
 > for review. A link to the official version will be added if the work is accepted
 > for publication.
 
-The peer-review web application is available at
-[musicxml2pig-gbpf.onrender.com](https://musicxml2pig-gbpf.onrender.com/).
+This repository is connected to an anonymous Render web service that provides
+quick access to the tool: [MusicXML2PIG web application](https://musicxml2pig-gbpf.onrender.com/).
 
 This tool converts MusicXML files into symbolic piano
 fingering TXT files compatible with the PIG Dataset fingering text format.
